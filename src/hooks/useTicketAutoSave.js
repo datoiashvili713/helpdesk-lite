@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useDebouncedValue } from "./useDebouncedValue.js";
 
 export function useTicketAutoSave(finalTicket, updateMutation) {
   const [title, setTitle] = useState("");
@@ -9,11 +8,6 @@ export function useTicketAutoSave(finalTicket, updateMutation) {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [hasUserEdited, setHasUserEdited] = useState(false);
   const [originalTicket, setOriginalTicket] = useState(null);
-
-  const debouncedTitle = useDebouncedValue(title, 1000);
-  const debouncedBody = useDebouncedValue(body, 1000);
-  const debouncedStatus = useDebouncedValue(status, 1000);
-  const debouncedAssigneeId = useDebouncedValue(assigneeId, 1000);
 
   useEffect(() => {
     if (finalTicket) {
@@ -29,37 +23,44 @@ export function useTicketAutoSave(finalTicket, updateMutation) {
   useEffect(() => {
     if (!originalTicket || !hasUserEdited) return;
 
-    const hasChanges =
-      debouncedTitle !== originalTicket.title ||
-      debouncedBody !== originalTicket.body ||
-      debouncedStatus !== originalTicket.status ||
-      debouncedAssigneeId !== originalTicket.assigneeId;
+    const timeoutId = setTimeout(() => {
+      const hasChanges =
+        title !== originalTicket.title ||
+        body !== originalTicket.body ||
+        status !== originalTicket.status ||
+        assigneeId !== originalTicket.assigneeId;
 
-    if (hasChanges) {
-      setIsAutoSaving(true);
-      updateMutation.mutate({
-        title: debouncedTitle,
-        body: debouncedBody,
-        status: debouncedStatus,
-        assigneeId: debouncedAssigneeId,
-      });
-    }
+      if (hasChanges) {
+        setIsAutoSaving(true);
+        updateMutation.mutate({
+          title,
+          body,
+          status,
+          assigneeId,
+        });
+      }
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
   }, [
-    debouncedTitle,
-    debouncedBody,
-    debouncedStatus,
-    debouncedAssigneeId,
+    title,
+    body,
+    status,
+    assigneeId,
     originalTicket,
     hasUserEdited,
+    updateMutation,
   ]);
 
   useEffect(() => {
-    if (updateMutation.isSuccess || updateMutation.isError) {
+    if (updateMutation.isSuccess) {
       setIsAutoSaving(false);
-      if (updateMutation.isSuccess) {
-        setHasUserEdited(false);
-      }
+      setHasUserEdited(false);
+    } else if (updateMutation.isError) {
+      setIsAutoSaving(false);
     }
+
+    return () => {};
   }, [updateMutation.isSuccess, updateMutation.isError]);
 
   const handleTitleChange = (e) => {
@@ -82,6 +83,16 @@ export function useTicketAutoSave(finalTicket, updateMutation) {
     setHasUserEdited(true);
   };
 
+  const overwriteFromServer = (serverTicket) => {
+    if (!serverTicket) return;
+    setTitle(serverTicket.title || "");
+    setBody(serverTicket.body || "");
+    setStatus(serverTicket.status || "open");
+    setAssigneeId(serverTicket.assigneeId || "unassigned");
+    setHasUserEdited(false);
+    setOriginalTicket(serverTicket);
+  };
+
   return {
     title,
     body,
@@ -94,5 +105,6 @@ export function useTicketAutoSave(finalTicket, updateMutation) {
     handleBodyChange,
     handleStatusChange,
     handleAssigneeChange,
+    overwriteFromServer,
   };
 }

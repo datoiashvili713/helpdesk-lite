@@ -42,7 +42,6 @@ export const useTicketsStore = create((set, get) => ({
 
   setMassive: (massive) => {
     set({ massive });
-    set({ tickets: [] });
   },
 
   getFilteredTickets: () => {

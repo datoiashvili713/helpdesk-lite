@@ -1,13 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { updateTicket, deleteTicket } from "../api/tickets.js";
 import { useUI } from "../store/ui.js";
 import { useTicketsStore } from "../store/tickets.js";
+import { QUERY_KEYS } from "../lib/query-keys.js";
 
 export function useTicketMutations(id, finalTicket) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const { addToast } = useUI();
   const {
     updateTicket: updateTicketStore,
@@ -54,7 +53,7 @@ export function useTicketMutations(id, finalTicket) {
       return deleteTicket(id);
     },
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ["tickets"] });
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.TICKETS });
       const previousTicket = finalTicket;
       removeTicket(parseInt(id));
       addToast({
@@ -70,7 +69,6 @@ export function useTicketMutations(id, finalTicket) {
     },
     onSuccess: () => {
       addToast({ title: "Ticket deleted successfully" });
-      navigate("/");
     },
     onError: (error, variables, context) => {
       if (context?.previousTicket) {

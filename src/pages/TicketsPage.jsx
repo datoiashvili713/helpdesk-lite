@@ -7,6 +7,7 @@ import { fetchUsers } from "../api/tickets.js";
 import TicketsTable from "../components/ui/TicketsTable.jsx";
 import TicketFilters from "../components/ui/TicketFilters.jsx";
 import CreateTicketModal from "../components/forms/CreateTicketModal.jsx";
+import { QUERY_KEYS } from "../lib/query-keys.js";
 
 export default function TicketsPage() {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ export default function TicketsPage() {
     isFetching,
     createTicket,
     isCreating,
+    isGenerating,
     setMassive,
     massive,
   } = useTickets(filters);
@@ -36,7 +38,7 @@ export default function TicketsPage() {
   };
 
   const { data: users = [] } = useQuery({
-    queryKey: ["users"],
+    queryKey: QUERY_KEYS.USERS,
     queryFn: fetchUsers,
     staleTime: 60000,
   });
@@ -117,7 +119,10 @@ export default function TicketsPage() {
       </header>
 
       <div className="px-8 py-6 space-y-6">
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div
+          id="ticket-filters"
+          className="bg-white rounded-lg border border-gray-200 p-6"
+        >
           <TicketFilters
             filters={filters}
             onFiltersChange={setFilters}
@@ -125,7 +130,10 @@ export default function TicketsPage() {
           />
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div
+          id="tickets-table"
+          className="bg-white rounded-lg border border-gray-200 overflow-hidden"
+        >
           <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
             <div className="flex items-center justify-between">
               <div>
@@ -139,10 +147,12 @@ export default function TicketsPage() {
                   {tickets.length.toLocaleString()} tickets
                 </p>
               </div>
-              {isFetching && (
+              {(isFetching || isGenerating) && (
                 <div className="flex items-center gap-2 text-sm text-blue-600">
                   <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                  Syncing...
+                  {isGenerating
+                    ? "Generating 50k tickets (1000 at a time)..."
+                    : "Syncing..."}
                 </div>
               )}
             </div>

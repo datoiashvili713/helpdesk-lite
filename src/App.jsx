@@ -44,6 +44,7 @@ export default function App() {
               className="app-main"
               role="main"
               aria-label="Helpdesk application"
+              tabIndex={-1}
             >
               <Routes>
                 <Route path="/" element={<TicketsPage />} />

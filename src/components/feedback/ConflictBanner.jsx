@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useUI } from "../../store/ui.js";
 
 export default function ConflictBanner({
@@ -11,18 +11,6 @@ export default function ConflictBanner({
   const [isDismissed, setIsDismissed] = useState(false);
   const { addToast } = useUI();
 
-  useEffect(() => {
-    if (isVisible && !isDismissed) {
-      addToast({
-        title: "Data conflict detected",
-        description:
-          "This ticket was updated by someone else. Choose which version to keep.",
-        type: "warning",
-        duration: 0,
-      });
-    }
-  }, [isVisible, isDismissed, addToast]);
-
   if (!isVisible || isDismissed) return null;
 
   const handleAcceptServer = () => {
@@ -30,7 +18,7 @@ export default function ConflictBanner({
     setIsDismissed(true);
     addToast({
       title: "Using server version",
-      type: "info",
+      type: "success",
     });
   };
 
@@ -88,9 +76,13 @@ export default function ConflictBanner({
               <button
                 onClick={() => setIsDismissed(true)}
                 className="text-yellow-600 hover:text-yellow-800 text-sm font-medium"
+                aria-label="Dismiss conflict notification"
               >
                 Dismiss
               </button>
+            </div>
+            <div className="sr-only" aria-live="polite">
+              A data conflict has been detected. Choose which version to keep.
             </div>
           </div>
         </div>

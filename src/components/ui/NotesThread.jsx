@@ -12,7 +12,7 @@ export default function NotesThread({ ticketId }) {
   const { updateTicket } = useTicketsStore();
 
   const { data = [], isLoading } = useQuery({
-    queryKey: ["notes", ticketId],
+    queryKey: QUERY_KEYS.NOTES(ticketId),
     queryFn: async () => {
       await new Promise((resolve) => setTimeout(resolve, 800));
 
@@ -40,8 +40,8 @@ export default function NotesThread({ ticketId }) {
       return createComment(payload);
     },
     onMutate: async (payload) => {
-      await qc.cancelQueries({ queryKey: ["notes", ticketId] });
-      const prev = qc.getQueryData(["notes", ticketId]);
+      await qc.cancelQueries({ queryKey: QUERY_KEYS.NOTES(ticketId) });
+      const prev = qc.getQueryData(QUERY_KEYS.NOTES(ticketId));
       const optimistic = {
         ...payload,
         id: Math.random() * 1e9,
@@ -49,7 +49,10 @@ export default function NotesThread({ ticketId }) {
         name: "You",
         createdAt: new Date().toISOString(),
       };
-      qc.setQueryData(["notes", ticketId], (old = []) => [optimistic, ...old]);
+      qc.setQueryData(QUERY_KEYS.NOTES(ticketId), (old = []) => [
+        optimistic,
+        ...old,
+      ]);
       const now = Date.now();
       updateTicket(parseInt(ticketId), {
         updatedAt: new Date(now).toISOString(),
@@ -58,16 +61,16 @@ export default function NotesThread({ ticketId }) {
       return { prev };
     },
     onError: (_err, _payload, ctx) => {
-      qc.setQueryData(["notes", ticketId], ctx.prev);
+      qc.setQueryData(QUERY_KEYS.NOTES(ticketId), ctx.prev);
       addToast({
         title: "Failed to add note",
         description: "Rolled back the optimistic note.",
-        tone: "error",
+        type: "error",
       });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.TICKETS });
-      addToast({ title: "Note added", tone: "success" });
+      addToast({ title: "Note added", type: "success" });
     },
   });
 
@@ -126,6 +129,8 @@ export default function NotesThread({ ticketId }) {
           required
           rows={3}
           disabled={mut.isPending}
+          aria-label="Add a note to this ticket"
+          aria-describedby="note-help"
         />
         <button
           type="submit"
@@ -134,6 +139,9 @@ export default function NotesThread({ ticketId }) {
         >
           {mut.isPending ? "Adding..." : "Add Note"}
         </button>
+        <div id="note-help" className="text-xs text-gray-500">
+          Add comments or updates to this ticket
+        </div>
       </form>
     </div>
   );

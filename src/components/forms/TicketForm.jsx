@@ -29,7 +29,11 @@ export default function TicketForm({
             value={title}
             onChange={onTitleChange}
             placeholder="Enter ticket title..."
+            aria-describedby="title-help"
           />
+          <div id="title-help" className="text-xs text-slate-500 mt-1">
+            Enter a descriptive title for the ticket
+          </div>
         </div>
         <div className="space-y-2">
           <label
@@ -44,11 +48,15 @@ export default function TicketForm({
             value={status}
             onChange={onStatusChange}
             onFocus={(e) => e.stopPropagation()}
+            aria-describedby="status-help"
           >
             <option value="open">Open</option>
             <option value="ack">Acknowledged</option>
             <option value="resolved">Resolved</option>
           </select>
+          <div id="status-help" className="text-xs text-slate-500 mt-1">
+            Select the current status of the ticket
+          </div>
         </div>
       </div>
 

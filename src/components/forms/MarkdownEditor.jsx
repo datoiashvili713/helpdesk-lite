@@ -1,10 +1,19 @@
 import React, { useState } from "react";
 
+const escapeHtml = (unsafe) =>
+  unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
 const MarkdownPreview = ({ content }) => {
   const formatMarkdown = (text) => {
     if (!text) return "";
 
-    return text
+    const safe = escapeHtml(text);
+    return safe
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.*?)\*/g, "<em>$1</em>")
       .replace(
@@ -103,6 +112,8 @@ export default function MarkdownEditor({
               onChange={(e) => onChange(e.target.value)}
               placeholder={placeholder}
               rows={8}
+              aria-label="Ticket description editor"
+              aria-describedby="markdown-help"
               {...props}
             />
           </div>
@@ -126,7 +137,7 @@ export default function MarkdownEditor({
         )}
       </div>
 
-      <div className="text-xs text-gray-500">
+      <div id="markdown-help" className="text-xs text-gray-500">
         Supports <strong>**bold**</strong>, <em>*italic*</em>,{" "}
         <code>`code`</code>, headers (# ## ###), and lists (- * 1.)
       </div>

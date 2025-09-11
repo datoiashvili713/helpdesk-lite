@@ -16,12 +16,13 @@ export default function ToastProvider() {
   }, [toasts]);
 
   useEffect(() => {
-    toasts.forEach((toast) => {
-      const timer = setTimeout(() => {
-        removeToast(toast.id);
-      }, 3000);
-      return () => clearTimeout(timer);
-    });
+    const timers = toasts.map((toast) =>
+      setTimeout(() => removeToast(toast.id), 3000)
+    );
+
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+    };
   }, [toasts, removeToast]);
 
   return (

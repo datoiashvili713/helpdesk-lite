@@ -11,42 +11,45 @@ import { formatRelativeTime } from "../../lib/utils.js";
 import { TicketListSkeleton } from "./SkeletonLoader.jsx";
 import { StatusPill } from "../feedback/StatusPill.jsx";
 
-const TicketRow = memo(({ ticket, isSelected, onSelect, onDoubleClick }) => {
-  return (
-    <div
-      className={`will-change-transform grid grid-cols-[80px_1fr_128px_144px] gap-4 items-center py-3 px-4 border-b border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors ${
-        isSelected ? "bg-blue-50 border-l-4 border-l-blue-500" : ""
-      }`}
-      onClick={() => onSelect(ticket.id)}
-      onDoubleClick={() => onDoubleClick?.(ticket.id)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(ticket.id);
-        }
-      }}
-      role="row"
-      aria-selected={isSelected}
-      tabIndex={0}
-    >
-      <div className="text-sm font-mono text-gray-500">
-        #{String(ticket.id).slice(0, 5)}
-      </div>
-      <div className="min-w-0">
-        <div className="text-sm font-medium text-gray-900 truncate">
-          {ticket.title}
+const TicketRow = memo(
+  ({ ticket, isSelected, onSelect, onDoubleClick, rowIndex }) => {
+    return (
+      <div
+        className={`will-change-transform grid grid-cols-[80px_1fr_128px_144px] gap-4 items-center py-3 px-4 border-b border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors ${
+          isSelected ? "bg-blue-50 border-l-4 border-l-blue-500" : ""
+        }`}
+        onClick={() => onSelect(ticket.id)}
+        onDoubleClick={() => onDoubleClick?.(ticket.id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(ticket.id);
+          }
+        }}
+        role="row"
+        aria-selected={isSelected}
+        aria-rowindex={rowIndex + 1}
+        tabIndex={0}
+      >
+        <div className="text-sm font-mono text-gray-500">
+          #{String(ticket.id).slice(0, 5)}
         </div>
-        <div className="text-sm text-gray-500 truncate">{ticket.body}</div>
+        <div className="min-w-0">
+          <div className="text-sm font-medium text-gray-900 truncate">
+            {ticket.title}
+          </div>
+          <div className="text-sm text-gray-500 truncate">{ticket.body}</div>
+        </div>
+        <div className="flex justify-start">
+          <StatusPill value={ticket.status || "open"} size="sm" />
+        </div>
+        <div className="text-sm text-gray-500 text-right">
+          {formatRelativeTime(ticket.updatedAt)}
+        </div>
       </div>
-      <div className="flex justify-start">
-        <StatusPill value={ticket.status || "open"} size="sm" />
-      </div>
-      <div className="text-sm text-gray-500 text-right">
-        {formatRelativeTime(ticket.updatedAt)}
-      </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
 TicketRow.displayName = "TicketRow";
 
@@ -187,6 +190,13 @@ export default function TicketsTable({
             className="text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 rounded px-2 py-1 -mx-2 -my-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
             onClick={() => onSort("id")}
             onKeyDown={(e) => e.key === "Enter" && onSort("id")}
+            aria-label={`Sort by ID ${
+              sortField === "id"
+                ? sortDirection === "asc"
+                  ? "ascending"
+                  : "descending"
+                : ""
+            }`}
           >
             <div className="flex items-center gap-1">
               ID <SortIcon field="id" />
@@ -196,6 +206,13 @@ export default function TicketsTable({
             className="text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 rounded px-2 py-1 -mx-2 -my-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
             onClick={() => onSort("title")}
             onKeyDown={(e) => e.key === "Enter" && onSort("title")}
+            aria-label={`Sort by Title ${
+              sortField === "title"
+                ? sortDirection === "asc"
+                  ? "ascending"
+                  : "descending"
+                : ""
+            }`}
           >
             <div className="flex items-center gap-1">
               Title <SortIcon field="title" />
@@ -205,6 +222,13 @@ export default function TicketsTable({
             className="text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 rounded px-2 py-1 -mx-2 -my-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
             onClick={() => onSort("status")}
             onKeyDown={(e) => e.key === "Enter" && onSort("status")}
+            aria-label={`Sort by Status ${
+              sortField === "status"
+                ? sortDirection === "asc"
+                  ? "ascending"
+                  : "descending"
+                : ""
+            }`}
           >
             <div className="flex items-center gap-1">
               Status <SortIcon field="status" />
@@ -214,6 +238,13 @@ export default function TicketsTable({
             className="text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 rounded px-2 py-1 -mx-2 -my-1 text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
             onClick={() => onSort("updatedAt")}
             onKeyDown={(e) => e.key === "Enter" && onSort("updatedAt")}
+            aria-label={`Sort by Updated ${
+              sortField === "updatedAt"
+                ? sortDirection === "asc"
+                  ? "ascending"
+                  : "descending"
+                : ""
+            }`}
           >
             <div className="flex items-center gap-1 justify-end">
               Updated <SortIcon field="updatedAt" />
@@ -228,6 +259,8 @@ export default function TicketsTable({
         tabIndex={0}
         role="grid"
         aria-label="Tickets table"
+        aria-rowcount={tickets.length}
+        aria-colcount={4}
         onClick={() => tableRef.current?.focus()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -257,6 +290,7 @@ export default function TicketsTable({
                   isSelected={isSelected}
                   onSelect={onTicketSelect}
                   onDoubleClick={onTicketDoubleClick}
+                  rowIndex={virtualRow.index}
                 />
               </div>
             );

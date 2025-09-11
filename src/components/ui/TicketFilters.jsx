@@ -71,7 +71,12 @@ export default function TicketFilters({ filters, onFiltersChange, users }) {
               onFocus={(e) => {
                 e.stopPropagation();
               }}
+              aria-label="Search tickets by title or description"
+              aria-describedby="search-help"
             />
+          </div>
+          <div id="search-help" className="text-xs text-gray-500 mt-1">
+            Search by ticket title or description
           </div>
         </div>
 
