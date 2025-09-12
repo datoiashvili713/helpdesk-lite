@@ -37,8 +37,7 @@ async function http(
       throw error;
     }
 
-    const contentLength = res.headers.get("content-length");
-    if (res.status === 204 || contentLength === "0" || contentLength === null) {
+    if (res.status === 204) {
       return null;
     }
     try {
